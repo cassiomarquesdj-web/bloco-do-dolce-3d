@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bloco do Dolce — 3D</title>
-<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com faixa de logos, palco na calçada com telão e moving heads sob o forro, carretinha de som, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
+<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com faixa de logos, palco na calçada com telão e moving heads numa treliça sob o forro, carretinha de som, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
 <style>
   :root{--ink:#0e0e14;--panel:rgba(14,14,20,.92);--line:rgba(233,185,73,.38);--gold:#e9b949;--text:#f3efe6;--muted:#bdb7a8;--ease:cubic-bezier(.16,1,.3,1)}
   *{box-sizing:border-box}
@@ -284,9 +284,7 @@ const barL=label('BARES (3)',{size:0.6,color:'#fff',bg:'#0a2cff',w:360,h:96}); b
 section('palco');
 /* ---------- palco ---------- */
 const stageTop=0.5, dk=mat(0x15151b,{metalness:.5,roughness:.45}), tr=mat(0x9a9da4,{metalness:.8,roughness:.3});
-box(318,595,374,701,0,stageTop,mat(0x3a3a46));                                          // praticável (rua + calçada)
-box(318,595,319.5,701,0.1,0.42,new THREE.MeshBasicMaterial({color:0xe9b949}),false);   // faixa de LED na frente
-box(318,595,374,701,stageTop,stageTop+0.06,mat(0x101016));                             // piso
+box(318,595,335,701,0,stageTop,mat(0xb5b3ae));   // só a puxada sobre a rua, na mesma altura e cor da calçada
 // telão de LED animado
 const scrC=document.createElement('canvas'); scrC.width=1024; scrC.height=384; const sg=scrC.getContext('2d');
 const scrTex=new THREE.CanvasTexture(scrC); scrTex.colorSpace=THREE.SRGBColorSpace; scrTex.anisotropy=8;
@@ -309,6 +307,14 @@ const palcoLabel=label('PALCO',{size:0.9,color:'#111',bg:'#ffffff',w:300,h:100})
 
 /* ---------- moving heads ---------- */
 section('moving');
+function trussZ(px,pyc,lenPx,y0,d=.32){
+  const L=lenPx*M, r=.028, n=Math.round(L/d), g=new THREE.Group(), hh=d/2; g.position.set(X(px),y0,Z(pyc));
+  for(const [dy,dx] of [[hh,hh],[hh,-hh],[-hh,hh],[-hh,-hh]]){const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,6),tr); c.rotation.x=Math.PI/2; c.position.set(dx,dy,0); g.add(c);}
+  const seg=L/n, dl=Math.hypot(seg,d);
+  for(let k=0;k<n;k++) for(const dx of [hh,-hh]){const c=new THREE.Mesh(new THREE.CylinderGeometry(r*.7,r*.7,dl,5),tr); c.rotation.x=Math.PI/2+Math.atan2(d,seg)*(k%2?1:-1); c.position.set(dx,0,-L/2+seg*(k+.5)); g.add(c);}
+  scene.add(g);
+}
+trussZ(347,648,106,4.15);       // treliça de iluminação pendurada no forro, junto ao telão
 const heads=[];
 function movingHead(px,py,baseY,color,{pole=0,tiltBase=.95,spd=.7,fan=0,hang=false}={}){
   const g=new THREE.Group(); g.position.set(X(px),baseY,Z(py)); if(hang) g.rotation.z=Math.PI; scene.add(g);
@@ -332,7 +338,7 @@ function movingHead(px,py,baseY,color,{pole=0,tiltBase=.95,spd=.7,fan=0,hang=fal
 }
 const hc=[0xe9b949,0xff3c78,0x4678ff,0xffffff,0xe9b949,0xff3c78];
 // penduradas no forro do balanço do prédio, junto ao telão
-[608,624,640,656,672,688].forEach((y,i)=>movingHead(347,y,4.3,hc[i%hc.length],{hang:true,tiltBase:-(.75+(i%3)*.15),spd:.85,fan:(i-2.5)*.2}));
+[608,624,640,656,672,688].forEach((y,i)=>movingHead(347,y,3.98,hc[i%hc.length],{hang:true,tiltBase:-(.75+(i%3)*.15),spd:.85,fan:(i-2.5)*.2}));
 
 section('grades');
 /* ---------- grades de contenção ---------- */
@@ -561,7 +567,7 @@ const INFO={
   dolce:['Dolce','Térreo cinza com porta de vidro preta e portões de enrolar, dois pavimentos de janelas com moldura preta e terraço com pergolado no alto. O balanço tem forro de madeira sobre a calçada elevada.'],
   bares:['Bares (3)','Três bares compactos na calçada do Dolce, na parte de baixo, logo depois do palco e perto da entrada.'],
   palco:['Palco com telão','Montado na própria calçada, na mesma altura dela, com uma puxada até a rua para continuar no mesmo nível. Fica em frente aos portões do Dolce. Telão de LED animado com a logo do Carnaval 2027, e torres laterais de LED.'],
-  moving:['Moving heads','Seis luzes móveis penduradas no forro do balanço do prédio, junto ao telão, varrendo a arena. No modo noite o feixe fica bem mais forte.'],
+  moving:['Moving heads','Seis luzes móveis presas numa treliça de iluminação pendurada no forro do balanço do prédio, junto ao telão, varrendo a arena. No modo noite o feixe fica bem mais forte.'],
   arte:['Arte no chão','Logo do bloco pintada no chão da arena, perto da entrada.'],
   grades:['Grades de contenção','Fecham a Av. Lourenço Borges ao norte e ao sul e acompanham a divisa do Dolce. Aberturas: entrada (sul), porta do Dolce e frente do palco.'],
   carreta:['Carretinha de som','Carreta com paredão de caixas, torre central de agudos e luzes RGB, no fim da arena, perto da Loja Capricho. A mesa do DJ fica ao lado.'],
