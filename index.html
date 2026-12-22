@@ -450,6 +450,25 @@ function ledPanel(w,h,px,py,rotY,cx=0){const g=new THREE.Group();
   g.position.set(X(px),stageTop+0.25+h/2+0.45,Z(py)); g.rotation.y=rotY; scene.add(g);}
 ledPanel(6.6,2.7,371,648,0);                                   // telão principal
 const sideTex=ledMat; ledPanel(1.1,2.7,371,607,0.25); ledPanel(1.1,2.7,371,689,-0.25);   // torres laterais
+/* mesa de DJ em frente ao telão: marca onde é o palco */
+{ const g=new THREE.Group(); g.position.set(X(355),stageTop,Z(648)); scene.add(g);
+  const blk=mat(0x0d0d11,{roughness:.55,metalness:.35}), led=(c)=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
+  const add=(geo,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.castShadow=sh; o.receiveShadow=true; g.add(o); return o;};
+  add(new THREE.BoxGeometry(2.6,.22,3.6),mat(0x1a1a20,{roughness:.7,metalness:.2}),0,.11,0);                       // praticável baixo
+  add(new THREE.BoxGeometry(2.7,.03,.03),led(0xe9b949),-1.3,.235,0,false).rotation.y=0;                           // friso de LED na borda
+  add(new THREE.BoxGeometry(.04,.03,3.62),led(0xe9b949),-1.31,.23,0,false);
+  add(new THREE.BoxGeometry(.9,1.0,2.7),blk,0,.22+.5,0);                                                          // corpo da mesa
+  { const c=document.createElement('canvas'); c.width=512; c.height=192; const x=c.getContext('2d');
+    const gr=x.createLinearGradient(0,0,512,192); gr.addColorStop(0,'#3a0d5c'); gr.addColorStop(1,'#a3123a'); x.fillStyle=gr; x.fillRect(0,0,512,192);
+    x.fillStyle='#fff'; x.textAlign='center'; x.font='italic 800 78px Bahnschrift, Arial'; x.fillText('DJ',256,92); x.font='600 34px Bahnschrift, Arial'; x.fillStyle='#e9b949'; x.fillText('BLOCO DO DOLCE',256,150);
+    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const f=new THREE.Mesh(new THREE.PlaneGeometry(2.5,.9),new THREE.MeshBasicMaterial({map:t,toneMapped:false})); f.rotation.y=-Math.PI/2; f.position.set(-.455,.72,0); g.add(f); }
+  const top=.22+1.0, cdj=mat(0x2a2a31,{metalness:.5,roughness:.4}), jog=led(0xdfe6ee), mixer=mat(0x1c1c22,{metalness:.5,roughness:.4});
+  for(const z of [-.85,.85]){ add(new THREE.BoxGeometry(.4,.07,.34),cdj,.0,top+.035,z); add(new THREE.CylinderGeometry(.115,.115,.012,24),jog,-.02,top+.076,z,false); }
+  add(new THREE.BoxGeometry(.4,.08,.3),mixer,0,top+.04,0);                                                         // mixer
+  for(const z of [-.1,0,.1]) add(new THREE.BoxGeometry(.03,.012,.03),led(0xff5a2a),-.1,top+.086,z,false);
+  add(new THREE.BoxGeometry(.3,.015,.22),mat(0x777b84,{metalness:.9,roughness:.3}),.15,top+.01+.1,1.12).rotation.x=0; // laptop
+  add(new THREE.BoxGeometry(.3,.2,.01),led(0x66c8ff),.28,top+.12,1.12,false).rotation.y=.25;
+}
 const palcoLabel=label('PALCO',{size:0.9,color:'#111',bg:'#ffffff',w:300,h:100}); palcoLabel.position.set(X(325),5.4,Z(648)); scene.add(palcoLabel);
 
 /* ---------- moving heads ---------- */
