@@ -121,7 +121,8 @@ const M = 0.07;                         // 1px do croqui = 0.07 m
 const X = v => v*M, Z = v => v*M;
 
 const renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const LITE = innerWidth<720 || matchMedia('(pointer:coarse)').matches || location.search.includes('safe');   // celular/tablet: render direto, sem pós-processamento
+renderer.setPixelRatio(Math.min(devicePixelRatio,LITE?1.5:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -140,7 +141,7 @@ scene.add(new THREE.HemisphereLight(0xcfe6ff, 0x66605a, 1.0));
 const sun = new THREE.DirectionalLight(0xfff1d6, 2.2);
 sun.position.set(X(120), 60, Z(-100));
 sun.castShadow = true; sun.shadow.bias=-0.0002; sun.shadow.normalBias=0.05;
-sun.shadow.mapSize.set(4096,4096);
+sun.shadow.mapSize.set(LITE?2048:4096,LITE?2048:4096);
 Object.assign(sun.shadow.camera,{left:-58,right:58,top:58,bottom:-58,near:1,far:260});
 sun.target.position.set(X(330), 0, Z(500));
 scene.add(sun, sun.target);
@@ -844,6 +845,7 @@ scene.traverse(o=>{
 /* composição: render com MSAA 4x -> oclusão ambiente (GTAO) -> tone mapping */
 let composer=null, gtao=null;
 try{
+  if(LITE) throw new Error('modo leve (celular): sem pós-processamento');
   composer=new EffectComposer(renderer); composer.renderTarget1.samples=4; composer.renderTarget2.samples=4;
   composer.addPass(new RenderPass(scene,camera));
   gtao=new GTAOPass(scene,camera,innerWidth,innerHeight);
