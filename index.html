@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bloco do Dolce — 3D</title>
-<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com telão de LED e faixa de logos, palco na altura da calçada com telão e moving heads coloridos, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
+<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com faixa de logos, palco na altura da calçada com telão e moving heads coloridos, carretinha de som, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
 <style>
   :root{--ink:#0e0e14;--panel:rgba(14,14,20,.92);--line:rgba(233,185,73,.38);--gold:#e9b949;--text:#f3efe6;--muted:#bdb7a8;--ease:cubic-bezier(.16,1,.3,1)}
   *{box-sizing:border-box}
@@ -77,6 +77,7 @@
   <summary>Camadas <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary>
   <div class="list">
     <label class="sw">Grades e arena<input type="checkbox" data-l="grades" checked></label>
+    <label class="sw">Carretinha de som<input type="checkbox" data-l="carreta" checked></label>
     <label class="sw">Luzes moving<input type="checkbox" data-l="moving" checked></label>
     <label class="sw">Arte no chão<input type="checkbox" data-l="arte" checked></label>
     <label class="sw">Estacionamento<input type="checkbox" data-l="estac" checked></label>
@@ -99,6 +100,7 @@
   <button data-v="rua"><svg viewBox="0 0 24 24"><path d="M9 21 11 4M15 21 13 4M12 8v2M12 14v2"/></svg>Rua</button>
   <button data-v="palco"><svg viewBox="0 0 24 24"><path d="M3 18h18M5 18V9h14v9M8 9V5M16 9V5M8 5h8"/></svg>Palco</button>
   <button data-v="entrada"><svg viewBox="0 0 24 24"><path d="M5 21V9a7 7 0 0 1 14 0v12M12 21V12m0 0-3 3m3-3 3 3"/></svg>Entrada</button>
+  <button data-v="carreta"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="13" height="12" rx="1"/><circle cx="9" cy="10" r="2"/><circle cx="14" cy="10" r="2"/><circle cx="8" cy="19" r="1.6"/><circle cx="15" cy="19" r="1.6"/><path d="M18 14h3"/></svg>Carreta</button>
   <button data-v="wc"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M14 12h.01M6 6h12"/></svg>Banheiros</button>
   <span class="sep"></span>
   <button id="bNight" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg>Noite</button>
@@ -267,19 +269,7 @@ function logoPanel(w,h,bg){
 }
 const cell=document.createElement('canvas'); cell.width=cell.height=6; { const cg=cell.getContext('2d'); cg.fillStyle='rgba(0,0,0,.6)'; cg.fillRect(0,5,6,1); cg.fillRect(5,0,1,6); }
 function ledGrid(ctx,w,h){ctx.save();ctx.fillStyle=ctx.createPattern(cell,'repeat');ctx.fillRect(0,0,w,h);ctx.restore();}
-// telão de LED na fachada do Dolce (animado)
-const banC=document.createElement('canvas'); banC.width=1024; banC.height=500; const bg2=banC.getContext('2d');
-const banTex=new THREE.CanvasTexture(banC); banTex.colorSpace=THREE.SRGBColorSpace; banTex.anisotropy=8;
-function drawBanner(t){
-  const w=1024,h=500; const bgG=bg2.createLinearGradient(0,0,w,h); bgG.addColorStop(0,'#0a0a18'); bgG.addColorStop(1,'#1d0a26'); bg2.fillStyle=bgG; bg2.fillRect(0,0,w,h);
-  const cols=['70,120,255','255,60,120','233,185,73'];
-  for(let i=0;i<3;i++){ const x=((t*140+i*380)%1500)-250, g=bg2.createLinearGradient(x,0,x+340,0); g.addColorStop(0,`rgba(${cols[i]},0)`); g.addColorStop(.5,`rgba(${cols[i]},.32)`); g.addColorStop(1,`rgba(${cols[i]},0)`); bg2.fillStyle=g; bg2.fillRect(0,0,w,h); }
-  const img=logoTex.image; if(logoReady&&img&&img.width){ const k=1+Math.sin(t*1.8)*.02, lh=h*.97*k, lw=lh*img.width/img.height; bg2.drawImage(img,(w-lw)/2,(h-lh)/2,lw,lh); }
-  ledGrid(bg2,w,h); banTex.needsUpdate=true;
-}
-{ const g=new THREE.Group(), fr=new THREE.Mesh(new THREE.BoxGeometry(.2,4.7,9.3),mat(0x111116,{metalness:.5}));
-  const sc=new THREE.Mesh(new THREE.PlaneGeometry(9,4.4),new THREE.MeshBasicMaterial({map:banTex,toneMapped:false})); sc.rotation.y=-Math.PI/2; sc.position.x=-0.11; g.add(fr,sc);
-  g.position.set(X(FX-1.2),8.3,Z(548)); scene.add(g); }
+
 
 section('bares');
 /* ---------- bares (3) ---------- */
@@ -310,8 +300,8 @@ function drawScreen(t){
   for(let i=0;i<5;i++){ const y=h*.5+Math.sin(t*.9+i*1.3)*h*.3, g=sg.createLinearGradient(0,y-80,0,y+80);
     g.addColorStop(0,`rgba(${cols[i]},0)`);g.addColorStop(.5,`rgba(${cols[i]},.38)`);g.addColorStop(1,`rgba(${cols[i]},0)`); sg.fillStyle=g; sg.fillRect(0,y-80,w,160); }
   sg.save(); sg.globalAlpha=.12; sg.strokeStyle='#fff'; for(let i=-4;i<12;i++){sg.beginPath();sg.moveTo(i*110+((t*40)%110),0);sg.lineTo(i*110+((t*40)%110)-90,h);sg.stroke()} sg.restore();
-  const img=logoTex.image; if(logoReady&&img&&img.width){ const k=1+Math.sin(t*2.2)*.025, lh=h*.98*k, lw=lh*img.width/img.height; sg.drawImage(img,(w-lw)/2,(h-lh)/2,lw,lh); }
-  ledGrid(sg,w,h); scrTex.needsUpdate=true;
+  const img=logoTex.image; if(logoReady&&img&&img.width){ const k=1+Math.sin(t*2.2)*.02, lh=h*1.05*k, lw=lh*img.width/img.height; sg.drawImage(img,(w-lw)/2,(h-lh)/2,lw,lh); }
+  scrTex.needsUpdate=true;
 }
 const ledMat=new THREE.MeshBasicMaterial({map:scrTex,toneMapped:false});
 function ledPanel(w,h,px,py,rotY,cx=0){const g=new THREE.Group();
@@ -404,7 +394,7 @@ function drawGate(t){
   const x=((t*260)%1600)-300, g=gg.createLinearGradient(x,0,x+320,0); g.addColorStop(0,'rgba(233,185,73,0)'); g.addColorStop(.5,'rgba(255,214,120,.55)'); g.addColorStop(1,'rgba(233,185,73,0)'); gg.fillStyle=g; gg.fillRect(0,0,w,h);
   const img=logoTex.image; if(logoReady&&img&&img.width){ const k=1+Math.sin(t*2.2)*.02, lh=h*.96*k, lw=lh*img.width/img.height; gg.drawImage(img,(w-lw)/2,(h-lh)/2,lw,lh); }
   gg.strokeStyle='#e9b949'; gg.lineWidth=10; gg.strokeRect(5,5,w-10,h-10);
-  ledGrid(gg,w,h); gateTex.needsUpdate=true;
+  gateTex.needsUpdate=true;
 }
 { const gm2=new THREE.MeshBasicMaterial({map:gateTex,toneMapped:false}), fr=new THREE.Mesh(new THREE.BoxGeometry(2.14,1.14,.12),dk);
   fr.position.set(X(282),5.1+.16+.6,Z(763)); scene.add(fr);
@@ -418,6 +408,44 @@ section('arte');
   d.rotation.x=-Math.PI/2; d.position.set(X(281),0.075,Z(690)); scene.add(d); }
 
 
+section('carreta');
+/* ---------- carretinha de som (fim da arena, perto da Capricho) ---------- */
+const trailerCells=[];
+{
+  const g=new THREE.Group(); g.position.set(X(300),0,Z(395)); scene.add(g);
+  const blk2=mat(0x101014,{roughness:.6,metalness:.3}), trw=mat(0x0c0c0e);
+  const add=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.castShadow=true; g.add(o); return o;};
+  add(new THREE.BoxGeometry(2.4,.22,4.2),blk2,0,.62,-.3);                 // chassi
+  add(new THREE.BoxGeometry(2.4,.06,4.2),mat(0x2a2a30),0,.76,-.3);         // piso
+  add(new THREE.BoxGeometry(.12,.12,1.1),blk2,0,.62,-3.0);                 // cabeçalho (engate)
+  for(const sx of [-1.25,1.25]){ const w=add(new THREE.CylinderGeometry(.4,.4,.24,20),trw,sx,.4,-.5); w.rotation.z=Math.PI/2; }
+  add(new THREE.BoxGeometry(2.4,2.6,.9),blk2,0,.79+1.3,1.35);               // corpo do paredão
+  const fz=1.81;
+  const hc2=document.createElement('canvas'); hc2.width=hc2.height=128; { const x=hc2.getContext('2d');
+    const poly=(pts,c)=>{x.fillStyle=c;x.beginPath();x.moveTo(...pts[0]);pts.slice(1).forEach(q=>x.lineTo(...q));x.closePath();x.fill()};
+    poly([[0,0],[128,0],[100,28],[28,28]],'#ffffff'); poly([[0,0],[28,28],[28,100],[0,128]],'#b9b9b9'); poly([[128,0],[128,128],[100,100],[100,28]],'#9a9a9a'); poly([[0,128],[28,100],[100,100],[128,128]],'#6e6e6e');
+    x.fillStyle='#1b1b1b'; x.fillRect(28,28,72,72); x.fillStyle='#050505'; x.beginPath(); x.arc(64,66,26,0,6.3); x.fill(); x.strokeStyle='#777'; x.lineWidth=3; x.beginPath(); x.arc(64,66,26,0,6.3); x.stroke(); }
+  const hornTex=new THREE.CanvasTexture(hc2); hornTex.colorSpace=THREE.SRGBColorSpace; hornTex.anisotropy=8;
+  const cell=(w,h,x,y,hue)=>{ const m=new THREE.MeshBasicMaterial({color:0xff2020,map:hornTex,toneMapped:false}); const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m); o.position.set(x,y,fz); g.add(o); trailerCells.push({m,h:hue}); };
+  let k=0;
+  for(const y of [1.78,2.43,3.08]) for(const x of [-.9,-.4,.4,.9]) cell(.46,.6,x,y,(k++)*.071);
+  for(let i=0;i<6;i++) cell(.22,.36,0,1.62+i*.29,i*.09);
+  for(const x of [-.8,0,.8]) cell(.72,.5,x,1.12,(k++)*.071);
+  const led=new THREE.MeshBasicMaterial({color:0x7af3ff,toneMapped:false});
+  for(const x of [-1.19,1.19]){ const l=new THREE.Mesh(new THREE.PlaneGeometry(.04,2.6),led); l.position.set(x,.79+1.3,fz+.003); g.add(l); }
+  { const l=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.04),led); l.position.set(0,3.37,fz+.003); g.add(l); }
+  add(new THREE.BoxGeometry(.32,3.0,.55),blk2,-1.55,.79+1.5,1.45);          // torre lateral
+  for(let i=0;i<14;i++){ const d=new THREE.Mesh(new THREE.CircleGeometry(.04,8),new THREE.MeshBasicMaterial({color:i%3?0x39ff6a:0xffffff,toneMapped:false})); d.position.set(-1.55,1.0+i*.19,1.73); g.add(d); }
+  // fixtures de luz na treliça
+  for(const x of [-.9,-.3,.3,.9]){ const b=add(new THREE.CylinderGeometry(.09,.12,.3,12),mat(0x1c1c22),x,3.72,1.4); b.rotation.x=.9; }
+  // mesa do DJ com toalha preta
+  add(new THREE.BoxGeometry(1.5,.95,.7),mat(0x0b0b0e),1.9,.475,2.2);
+  { const c=document.createElement('canvas'); c.width=512; c.height=300; const x=c.getContext('2d'); x.fillStyle='#0b0b0e'; x.fillRect(0,0,512,300);
+    x.fillStyle='#fff'; x.textAlign='center'; x.font='italic 800 64px Bahnschrift, Arial'; x.fillText('O SOM',256,100); x.fillText('DAS MELHORES',256,170); x.font='600 34px Bahnschrift, Arial'; x.fillStyle='#e9b949'; x.fillText('BLOCO DO DOLCE',256,240);
+    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const p2=new THREE.Mesh(new THREE.PlaneGeometry(1.46,.9),new THREE.MeshBasicMaterial({map:t})); p2.position.set(1.9,.5,2.56); g.add(p2); }
+  const lbl=label('Carretinha de som',{size:.6,color:'#111',bg:'#e9b949',w:420,h:96}); lbl.position.set(X(300),5.0,Z(395)+1.4); scene.add(lbl);
+}
+truss(283,317,414.3,3.55);
 section('wc');
 /* ---------- banheiros químicos (4) ---------- */
 for(const x of [432,464,496,528]){
@@ -484,6 +512,7 @@ const views={
   palco:[[X(235),4.2,Z(520)],[X(345),4.2,Z(648)]],
   entrada:[[X(282),2.2,Z(880)],[X(282),4.4,Z(700)]],
   wc:[[X(430),5,Z(860)],[X(496),1,Z(775)]],
+  carreta:[[X(290),2.6,Z(480)],[X(300),1.9,Z(395)]],
 };
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let tween=null;
@@ -506,7 +535,7 @@ controls.addEventListener('start',()=>{setActive(null);tween=null;hideHint()});
 
 if(innerWidth<720)document.getElementById('layers').open=false;
 /* ---------- camadas ---------- */
-const LAY={grades:true,estac:true,wc:true,moving:true,arte:true,labels:true};
+const LAY={carreta:true,grades:true,estac:true,wc:true,moving:true,arte:true,labels:true};
 function applyLayers(){
   for(const o of scene.children){
     const L=o.userData.layer, lab=o.userData.label;
@@ -539,6 +568,7 @@ const INFO={
   moving:['Moving heads','Seis luzes móveis na treliça da frente do palco, varrendo a arena. No modo noite o feixe fica bem mais forte.'],
   arte:['Arte no chão','Logo do bloco pintada no chão da arena, perto da entrada.'],
   grades:['Grades de contenção','Fecham a Av. Lourenço Borges ao norte e ao sul e acompanham a divisa do Dolce. Aberturas: entrada (sul), porta do Dolce e frente do palco.'],
+  carreta:['Carretinha de som','Carreta com paredão de caixas, torre central de agudos e luzes RGB, no fim da arena, perto da Loja Capricho. A mesa do DJ fica ao lado.'],
   entrada:['Entrada','Portal com a arte do bloco, numa treliça com LED de 2x1 m. É a única entrada da arena, no lado sul, alinhada ao fim do prédio do Dolce e perto do estacionamento.'],
   wc:['Banheiros químicos (4)','Em fila na lateral da Primeiro de Maio. A rua fica aberta para passagem.'],
   estac:['Estacionamento','Ao sul, afastado da grade e da entrada, na própria Av. Lourenço Borges.'],
@@ -575,7 +605,7 @@ function hideHint(){if(hintOn){hintOn=false;hint.classList.add('off')}}
 setTimeout(hideHint,9000);
 addEventListener('keydown',e=>{
   if(e.target.matches('input')||e.ctrlKey||e.metaKey||e.altKey) return;
-  const k=e.key.toLowerCase(), names=Object.keys(views);
+  const k=e.key.toLowerCase(), names=['aerea','rua','palco','entrada','wc'];
   if(k>='1'&&k<='5'){go(names[+k-1]);hideHint()}
   else if(k==='n') bNight.click(); else if(k==='g') bSpin.click(); else if(k==='escape') hideCard();
 });
@@ -585,6 +615,7 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 if(location.search.includes('night')){night=nightTarget=1;applyNight(1)}
 const loadEl=document.getElementById('load'); let frames=0; if(location.search.includes('shot')) loadEl.style.display='none';
 const tmp=new THREE.Vector3(), hcol=new THREE.Color();
+const ccol=new THREE.Color();
 (function loop(){
   requestAnimationFrame(loop);
   if(tween){const k=Math.min(1,(performance.now()-tween.s)/tween.ms), e=1-Math.pow(1-k,4);
@@ -594,9 +625,10 @@ const tmp=new THREE.Vector3(), hcol=new THREE.Color();
     const d=o.getWorldPosition(tmp).distanceTo(camera.position), f=THREE.MathUtils.clamp(d/26,0.45,1.5), b=o.userData.base;
     o.scale.set(b*o.userData.asp*f,b*f,1);
   }
-  const tt=performance.now()/1000; if(frames%3===0) drawScreen(tt); if(frames%4===0) drawGate(tt); if(frames%4===2) drawBanner(tt);
+  const tt=performance.now()/1000; if(frames%3===0) drawScreen(tt); if(frames%4===0) drawGate(tt);
   for(const h of heads){ h.yoke.rotation.y=h.fan+Math.sin(tt*h.spd+h.ph)*.75; h.tilt.rotation.z=h.tiltBase+Math.sin(tt*h.spd*1.3+h.ph*2)*.3;
     hcol.setHSL((tt*.05+h.hue0)%1,.9,.62); h.beam.material.uniforms.c.value.copy(hcol); h.beam.material.uniforms.o.value=.22+.9*night; h.lens.material.color.copy(hcol); h.glow.material.color.copy(hcol); }
+  for(const c of trailerCells){ ccol.setHSL((tt*.1+c.h)%1,.95,.52); c.m.color.copy(ccol); }
   controls.update(); renderer.render(scene,camera);
   if(++frames===3&&logoReady) loadEl.classList.add('off');
   else if(frames>240) loadEl.classList.add('off');
