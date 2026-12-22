@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bloco do Dolce — 3D</title>
-<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com telão de LED, palco na altura da calçada com telão e moving heads, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
+<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com telão de LED e faixa de logos, palco na altura da calçada com telão e moving heads coloridos, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
 <style>
   :root{--ink:#0e0e14;--panel:rgba(14,14,20,.92);--line:rgba(233,185,73,.38);--gold:#e9b949;--text:#f3efe6;--muted:#bdb7a8;--ease:cubic-bezier(.16,1,.3,1)}
   *{box-sizing:border-box}
@@ -138,6 +138,7 @@ scene.add(sun, sun.target);
 let _mark=0,_layer='base';
 function section(name){const n=scene.children.length;for(let i=_mark;i<n;i++){const o=scene.children[i];if(o.userData.layer===undefined)o.userData.layer=_layer}_mark=n;_layer=name}
 const mats = {};
+const loader=new THREE.TextureLoader();
 const mat = (c,o={}) => new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,...o});
 // caixa em coordenadas do croqui (px) e altura em metros
 function box(x0,y0,x1,y1,h0,h1,material,shadow=true){
@@ -228,6 +229,13 @@ box(FX,348,640,763,4.7,11.9,fa);
 box(FX-2,346,FX+3,765,4.5,5.1,frame); box(FX-2,346,FX+3,765,11.4,12.0,frame);
 box(FX-2,346,FX+3,352,4.5,12.0,frame); box(FX-2,759,FX+3,765,4.5,12.0,frame);
 for(const y0 of [5.6,8.9]) for(let y=362;y<740;y+=70) box(FX-0.8,y,FX,y+58,y0,y0+2.3,glass,false);
+// faixa com a logo repetida na beirada (calha) do balanço, de ponta a ponta
+function logoStrip(len,h){
+  const t=loader.load('logo-faixa.png'); t.colorSpace=THREE.SRGBColorSpace; t.wrapS=THREE.RepeatWrapping; t.anisotropy=8; t.repeat.set(len/(h*554/59),1);
+  return new THREE.Mesh(new THREE.PlaneGeometry(len,h),new THREE.MeshBasicMaterial({map:t,toneMapped:false}));
+}
+{ const f=logoStrip((765-346)*M,0.6); f.rotation.y=-Math.PI/2; f.position.set(X(FX-2)-0.02,4.8,Z(555.5)); scene.add(f);
+  const so=logoStrip((640-FX)*M,0.6); so.position.set(X((640+FX)/2),4.8,Z(765)+0.02); scene.add(so); }
 // face sul (Rua Primeiro de Maio): térreo em pedra com porta preta, janelas e a Tonton Espaço Kids
 box(380,763,640,764,0,4.4,mat(0xc9a77a,{roughness:1}));
 box(452,764,480,764.8,0,2.7,mat(0x0b0b0e,{metalness:.4,roughness:.4}));
@@ -247,7 +255,6 @@ box(FX-2,346,FX+2,765,14.8,15.1,frame); box(FX-2,346,640,350,14.8,15.1,frame); b
 for(let y=350;y<765;y+=40) box(FX-2,y-1,640,y+1,15.1,15.3,frame,false);
 box(FX-2,346,640,765,15.3,15.35,mat(0x9fb4c8,{transparent:true,opacity:.4}),false);
 // banner com a logo na fachada
-const loader=new THREE.TextureLoader();
 let logoReady=false;
 const logoTex=loader.load(encodeURI('logo.png'),()=>{logoReady=true},undefined,()=>{logoReady=true}); logoTex.colorSpace=THREE.SRGBColorSpace; logoTex.anisotropy=8;
 function logoPanel(w,h,bg){
@@ -317,7 +324,7 @@ const palcoLabel=label('PALCO',{size:0.9,color:'#111',bg:'#ffffff',w:300,h:100})
 /* ---------- moving heads ---------- */
 section('moving');
 const heads=[];
-function movingHead(px,py,baseY,color,{pole=0,tiltBase=.95,spd=.7}={}){
+function movingHead(px,py,baseY,color,{pole=0,tiltBase=.95,spd=.7,fan=0}={}){
   const g=new THREE.Group(); g.position.set(X(px),baseY,Z(py)); scene.add(g);
   if(pole){const pl2=new THREE.Mesh(new THREE.CylinderGeometry(.045,.07,pole,8),dk); pl2.position.y=pole/2; pl2.castShadow=true; g.add(pl2);
     const ft=new THREE.Mesh(new THREE.CylinderGeometry(.28,.3,.06,14),dk); ft.position.y=.03; g.add(ft);}
@@ -327,14 +334,19 @@ function movingHead(px,py,baseY,color,{pole=0,tiltBase=.95,spd=.7}={}){
   const tilt=new THREE.Group(); tilt.position.y=.28; yoke.add(tilt);
   const body=new THREE.Mesh(new THREE.CylinderGeometry(.11,.14,.34,14),mat(0x24242c,{metalness:.4})); body.position.y=.14; tilt.add(body);
   const lens=new THREE.Mesh(new THREE.CircleGeometry(.1,16),new THREE.MeshBasicMaterial({color,toneMapped:false})); lens.rotation.x=-Math.PI/2; lens.position.y=.315; tilt.add(lens);
-  const bg=new THREE.CylinderGeometry(.05,1.25,16,20,1,true); bg.translate(0,8.3,0);
-  const beam=new THREE.Mesh(bg,new THREE.MeshBasicMaterial({color,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));
+  const bg=new THREE.CylinderGeometry(.04,1.05,19,32,1,true); bg.translate(0,9.7,0);
+  const beam=new THREE.Mesh(bg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,
+    uniforms:{c:{value:new THREE.Color(color)},o:{value:.2}},
+    vertexShader:'varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){vUv=uv;vN=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+    fragmentShader:'uniform vec3 c;uniform float o;varying vec2 vUv;varying vec3 vN;varying vec3 vV;void main(){float a=pow(vUv.y,1.4);float e=pow(abs(dot(normalize(vN),normalize(vV))),1.8);gl_FragColor=vec4(c*(.5+e),a*e*o);}'}));
   tilt.add(beam);
-  heads.push({yoke,tilt,beam,ph:Math.random()*6.28,spd:spd*(.8+Math.random()*.5),tiltBase});
+  const gl=document.createElement('canvas'); gl.width=gl.height=64; { const x=gl.getContext('2d'), g=x.createRadialGradient(32,32,0,32,32,32); g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.25,'rgba(255,255,255,.55)'); g.addColorStop(1,'rgba(255,255,255,0)'); x.fillStyle=g; x.fillRect(0,0,64,64); }
+  const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gl),color,blending:THREE.AdditiveBlending,transparent:true,depthWrite:false,fog:false})); glow.scale.set(1.1,1.1,1); glow.position.y=.36; tilt.add(glow);
+  heads.push({yoke,tilt,beam,lens,glow,fan,hue0:heads.length/6,ph:Math.random()*6.28,spd:spd*(.8+Math.random()*.5),tiltBase});
 }
 const hc=[0xe9b949,0xff3c78,0x4678ff,0xffffff,0xe9b949,0xff3c78];
 // na treliça da frente do palco
-[608,624,640,656,672,688].forEach((y,i)=>movingHead(319,y,7.18,hc[i%hc.length],{tiltBase:.75+(i%3)*.15,spd:.85}));
+[608,624,640,656,672,688].forEach((y,i)=>movingHead(319,y,7.18,hc[i%hc.length],{tiltBase:.75+(i%3)*.15,spd:.85,fan:(i-2.5)*.2}));
 
 section('grades');
 /* ---------- grades de contenção ---------- */
@@ -570,8 +582,9 @@ addEventListener('keydown',e=>{
 
 /* ---------- loop ---------- */
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+if(location.search.includes('night')){night=nightTarget=1;applyNight(1)}
 const loadEl=document.getElementById('load'); let frames=0; if(location.search.includes('shot')) loadEl.style.display='none';
-const tmp=new THREE.Vector3();
+const tmp=new THREE.Vector3(), hcol=new THREE.Color();
 (function loop(){
   requestAnimationFrame(loop);
   if(tween){const k=Math.min(1,(performance.now()-tween.s)/tween.ms), e=1-Math.pow(1-k,4);
@@ -582,7 +595,8 @@ const tmp=new THREE.Vector3();
     o.scale.set(b*o.userData.asp*f,b*f,1);
   }
   const tt=performance.now()/1000; if(frames%3===0) drawScreen(tt); if(frames%4===0) drawGate(tt); if(frames%4===2) drawBanner(tt);
-  for(const h of heads){ h.yoke.rotation.y=Math.sin(tt*h.spd+h.ph)*1.0; h.tilt.rotation.z=h.tiltBase+Math.sin(tt*h.spd*1.3+h.ph*2)*.35; h.beam.material.opacity=.05+.35*night; }
+  for(const h of heads){ h.yoke.rotation.y=h.fan+Math.sin(tt*h.spd+h.ph)*.75; h.tilt.rotation.z=h.tiltBase+Math.sin(tt*h.spd*1.3+h.ph*2)*.3;
+    hcol.setHSL((tt*.05+h.hue0)%1,.9,.62); h.beam.material.uniforms.c.value.copy(hcol); h.beam.material.uniforms.o.value=.22+.9*night; h.lens.material.color.copy(hcol); h.glow.material.color.copy(hcol); }
   controls.update(); renderer.render(scene,camera);
   if(++frames===3&&logoReady) loadEl.classList.add('off');
   else if(frames>240) loadEl.classList.add('off');
