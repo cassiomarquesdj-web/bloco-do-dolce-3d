@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Bloco do Dolce — 3D</title>
-<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com faixa de logos, palco na calçada com telão e moving heads numa treliça sob o forro, carretinha de som, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
+<meta name="claude:search" content="Maquete 3D interativa da arena de carnaval do Bloco do Dolce numa avenida fechada por grades. Mostra o prédio com faixa de logos, palco na calçada com telão animado e moving heads numa treliça sob o forro, carretinha de som, portal de entrada com LED, bares, banheiros químicos e estacionamento com carros e motos. Dá para girar a câmera, trocar de vista, ligar o modo noite e clicar nos itens.">
 <style>
   :root{--ink:#0e0e14;--panel:rgba(14,14,20,.92);--line:rgba(233,185,73,.38);--gold:#e9b949;--text:#f3efe6;--muted:#bdb7a8;--ease:cubic-bezier(.16,1,.3,1)}
   *{box-sizing:border-box}
@@ -289,12 +289,16 @@ box(318,595,335,701,0,stageTop,mat(0xb5b3ae));   // só a puxada sobre a rua, na
 const scrC=document.createElement('canvas'); scrC.width=1024; scrC.height=384; const sg=scrC.getContext('2d');
 const scrTex=new THREE.CanvasTexture(scrC); scrTex.colorSpace=THREE.SRGBColorSpace; scrTex.anisotropy=8;
 function drawScreen(t){
-  const w=1024,h=384; sg.fillStyle='#06060c'; sg.fillRect(0,0,w,h);
-  const cols=['233,185,73','255,60,120','70,120,255','255,255,255','233,185,73'];
-  for(let i=0;i<5;i++){ const y=h*.5+Math.sin(t*.9+i*1.3)*h*.3, g=sg.createLinearGradient(0,y-80,0,y+80);
-    g.addColorStop(0,`rgba(${cols[i]},0)`);g.addColorStop(.5,`rgba(${cols[i]},.38)`);g.addColorStop(1,`rgba(${cols[i]},0)`); sg.fillStyle=g; sg.fillRect(0,y-80,w,160); }
-  sg.save(); sg.globalAlpha=.12; sg.strokeStyle='#fff'; for(let i=-4;i<12;i++){sg.beginPath();sg.moveTo(i*110+((t*40)%110),0);sg.lineTo(i*110+((t*40)%110)-90,h);sg.stroke()} sg.restore();
-  const img=logoTex.image; if(logoReady&&img&&img.width){ const k=1+Math.sin(t*2.2)*.02, lh=h*1.05*k, lw=lh*img.width/img.height; sg.drawImage(img,(w-lw)/2,(h-lh)/2,lw,lh); }
+  const w=1024,h=384, hu=(t*32)%360;
+  const bg=sg.createLinearGradient(0,0,w,h);
+  bg.addColorStop(0,`hsl(${hu},80%,17%)`); bg.addColorStop(.5,`hsl(${(hu+80)%360},85%,27%)`); bg.addColorStop(1,`hsl(${(hu+200)%360},80%,15%)`);
+  sg.fillStyle=bg; sg.fillRect(0,0,w,h);
+  sg.save(); sg.translate(w/2,h/2); sg.rotate(t*.35); sg.globalAlpha=.2;
+  for(let i=0;i<14;i++){ sg.rotate(Math.PI*2/14); sg.fillStyle=i%2?'#ffd36a':'#ff4f9a'; sg.beginPath(); sg.moveTo(0,0); sg.lineTo(w,-34-Math.sin(t*2+i)*18); sg.lineTo(w,34+Math.sin(t*2+i)*18); sg.fill(); }
+  sg.restore();
+  for(let i=0;i<48;i++){ const bh=(.2+.8*Math.abs(Math.sin(t*3+i*.6)*Math.sin(t*1.7+i*.31)))*120; sg.fillStyle=`hsl(${(hu+i*6)%360},95%,58%)`; sg.fillRect(i*(w/48)+3,h-bh,w/48-6,bh); }
+  for(let i=0;i<40;i++){ const x=(i*137.5)%w, y=(i*61+t*90*(1+i%3))%h; sg.fillStyle=`rgba(255,255,255,${.35+.4*Math.sin(t*4+i)})`; sg.fillRect(x,y,4,4); }
+  const img=logoTex.image; if(logoReady&&img&&img.width){ const k=1+Math.sin(t*2.2)*.025, lh=h*1.02*k, lw=lh*img.width/img.height; sg.save(); sg.shadowColor='#ffcf5a'; sg.shadowBlur=26*(.6+.4*Math.sin(t*3)); sg.drawImage(img,(w-lw)/2,(h-lh)/2,lw,lh); sg.restore(); }
   scrTex.needsUpdate=true;
 }
 const ledMat=new THREE.MeshBasicMaterial({map:scrTex,toneMapped:false});
@@ -438,8 +442,26 @@ const trailerCells=[];
   { const l=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.04),led); l.position.set(0,3.37,fz+.003); g.add(l); }
   add(new THREE.BoxGeometry(.32,3.0,.55),blk2,-1.55,.79+1.5,1.45);          // torre lateral
   for(let i=0;i<14;i++){ const d=new THREE.Mesh(new THREE.CircleGeometry(.04,8),new THREE.MeshBasicMaterial({color:i%3?0x39ff6a:0xffffff,toneMapped:false})); d.position.set(-1.55,1.0+i*.19,1.73); g.add(d); }
-  // fixtures de luz na treliça
-  for(const x of [-.9,-.3,.3,.9]){ const b=add(new THREE.CylinderGeometry(.09,.12,.3,12),mat(0x1c1c22),x,3.72,1.4); b.rotation.x=.9; }
+  // laterais com arte, calotas, para-lamas, lanternas, macaco e engate
+  { const c=document.createElement('canvas'); c.width=256; c.height=512; const x=c.getContext('2d');
+    x.fillStyle='#0d0d11'; x.fillRect(0,0,256,512);
+    const bands=[['#ff7a1a',0],['#ff2f7a',70],['#26d0ff',140]]; bands.forEach(([col,o])=>{x.fillStyle=col; x.beginPath(); x.moveTo(0,330+o*.3); x.lineTo(256,200+o*.3); x.lineTo(256,240+o*.3); x.lineTo(0,370+o*.3); x.fill();});
+    x.fillStyle='#fff'; x.save(); x.translate(128,110); x.rotate(-Math.PI/2); x.textAlign='center'; x.font='italic 900 74px Bahnschrift, Arial'; x.fillText('SOM',0,26); x.restore();
+    x.fillStyle='#e9b949'; x.font='700 28px Bahnschrift, Arial'; x.textAlign='center'; x.fillText('BLOCO DO DOLCE',128,470);
+    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8;
+    for(const sx of [-1,1]){ const pn=new THREE.Mesh(new THREE.PlaneGeometry(.9,2.6),new THREE.MeshBasicMaterial({map:t})); pn.position.set(sx*1.205,.79+1.3,1.35); pn.rotation.y=sx*Math.PI/2; g.add(pn); } }
+  const orange=new THREE.MeshBasicMaterial({color:0xff7a1a,toneMapped:false});
+  for(const sx of [-1.2,1.2]){ const o=new THREE.Mesh(new THREE.BoxGeometry(.06,2.6,.04),orange); o.position.set(sx,.79+1.3,1.82); g.add(o); }
+  add(new THREE.BoxGeometry(2.5,.08,1.0),mat(0x1a1a20),0,3.43,1.35);                     // tampo do paredão
+  add(new THREE.BoxGeometry(2.4,.46,.9),mat(0x17171c),0,.99,1.35).position.y=.95;        // saia inferior
+  for(const sx of [-1.25,1.25]){ add(new THREE.BoxGeometry(.34,.1,1.1),mat(0x15151a),sx,.86,-.5);       // para-lamas
+    add(new THREE.CylinderGeometry(.2,.2,.26,16),mat(0xb5b8bd,{metalness:.8,roughness:.3}),sx,.4,-.5).rotation.z=Math.PI/2; }  // calota
+  for(const sx of [-.9,.9]) add(new THREE.BoxGeometry(.3,.12,.05),new THREE.MeshBasicMaterial({color:0xff1a1a,toneMapped:false}),sx,.66,-2.42);   // lanternas
+  add(new THREE.BoxGeometry(.4,.14,.02),mat(0xf3f3f3),0,.62,-2.42);                      // placa
+  add(new THREE.CylinderGeometry(.04,.04,.6,8),mat(0x888b90,{metalness:.8}),0,.32,-2.7); // macaco
+  add(new THREE.BoxGeometry(.22,.16,.2),blk2,0,.62,-3.55);                               // acoplamento
+  add(new THREE.BoxGeometry(.26,2.6,.5),blk2,1.55,.79+1.3,1.45);                         // torre lateral direita
+  for(let i=0;i<12;i++){ const d=new THREE.Mesh(new THREE.CircleGeometry(.035,8),new THREE.MeshBasicMaterial({color:i%2?0xffffff:0xff7a1a,toneMapped:false})); d.position.set(1.55,1.0+i*.2,1.71); g.add(d); }
   // mesa do DJ com toalha preta
   add(new THREE.BoxGeometry(1.5,.95,.7),mat(0x0b0b0e),1.9,.475,2.2);
   { const c=document.createElement('canvas'); c.width=512; c.height=300; const x=c.getContext('2d'); x.fillStyle='#0b0b0e'; x.fillRect(0,0,512,300);
@@ -447,7 +469,6 @@ const trailerCells=[];
     const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const p2=new THREE.Mesh(new THREE.PlaneGeometry(1.46,.9),new THREE.MeshBasicMaterial({map:t})); p2.position.set(1.9,.5,2.56); g.add(p2); }
   const lbl=label('Carretinha de som',{size:.6,color:'#111',bg:'#e9b949',w:420,h:96}); lbl.position.set(X(300),5.0,Z(395)+1.4); scene.add(lbl);
 }
-truss(283,317,414.3,3.55);
 section('wc');
 /* ---------- banheiros químicos (4) ---------- */
 for(const x of [432,464,496,528]){
