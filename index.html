@@ -606,10 +606,10 @@ const trailerCells=[];
   add(new THREE.BoxGeometry(.26,2.6,.5),blk2,1.55,.79+1.3,1.45);                         // torre lateral direita
   for(let i=0;i<12;i++){ const d=new THREE.Mesh(new THREE.CircleGeometry(.035,8),new THREE.MeshBasicMaterial({color:i%2?0xffffff:0xff7a1a,toneMapped:false})); d.position.set(1.55,1.0+i*.2,1.71); g.add(d); }
   // mesa do DJ com toalha preta
-  add(new THREE.BoxGeometry(1.5,.95,.7),mat(0x0b0b0e),1.9,.475,2.2);
+  add(new THREE.BoxGeometry(1.5,.95,.7),mat(0x0b0b0e),.2,.475,2.3);
   { const c=document.createElement('canvas'); c.width=512; c.height=300; const x=c.getContext('2d'); x.fillStyle='#0b0b0e'; x.fillRect(0,0,512,300);
     x.fillStyle='#fff'; x.textAlign='center'; x.font='italic 800 64px Bahnschrift, Arial'; x.fillText('O SOM',256,100); x.fillText('DAS MELHORES',256,170); x.font='600 34px Bahnschrift, Arial'; x.fillStyle='#e9b949'; x.fillText('BLOCO DO DOLCE',256,240);
-    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const p2=new THREE.Mesh(new THREE.PlaneGeometry(1.46,.9),new THREE.MeshBasicMaterial({map:t})); p2.position.set(1.9,.5,2.56); g.add(p2); }
+    const t=new THREE.CanvasTexture(c); t.colorSpace=THREE.SRGBColorSpace; const p2=new THREE.Mesh(new THREE.PlaneGeometry(1.46,.9),new THREE.MeshBasicMaterial({map:t})); p2.position.set(.2,.5,2.66); g.add(p2); }
   const lbl=label('Carretinha de som',{size:.6,color:'#111',bg:'#e9b949',w:420,h:96}); lbl.position.set(X(300),5.0,Z(395)+1.4); scene.add(lbl);
 }
 section('wc');
