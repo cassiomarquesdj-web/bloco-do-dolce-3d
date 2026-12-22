@@ -515,7 +515,7 @@ function pole(px,py,h=9){
   const a=new THREE.Mesh(new THREE.BoxGeometry(0.1,0.1,2.2),mat(0x6a5a46)); a.position.set(X(px),h-0.8,Z(py)); scene.add(a);
   const a2=a.clone(); a2.position.y=h-1.8; scene.add(a2);
 }
-pole(370,336); pole(232,160); pole(232,560); pole(232,1000); pole(370,900);
+pole(370,336); pole(370,900);
 function tree(px,py){
   const t=new THREE.Mesh(new THREE.CylinderGeometry(0.18,0.25,3,8),mat(0x5a4330)); t.position.set(X(px),1.5,Z(py)); t.castShadow=true; scene.add(t);
   const c=new THREE.Mesh(new THREE.SphereGeometry(2.2,16,12),mat(0x2f7d3a)); c.position.set(X(px),4.6,Z(py)); c.castShadow=true; scene.add(c);
