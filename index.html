@@ -348,9 +348,21 @@ const glass = new THREE.MeshPhysicalMaterial({color:0x4b6e96,roughness:.05,metal
 const bodyX0=380, FX=338;
 box(bodyX0,348,640,763,0,4.4,wall);                             // térreo cinza
 const SHUTTER=shutterMat();
-for (let y=600; y<760; y+=32) box(379.5,y+1,380,y+31,0.1,4.0,SHUTTER);   // portões de enrolar
-box(379.5,500,380,590,0.1,4.0,new THREE.MeshPhysicalMaterial({color:0x05060a,metalness:.4,roughness:.05,clearcoat:1,envMapIntensity:2.2}));                                 // porta de vidro preta
-box(379.5,348,380,420,0.1,4.0,new THREE.MeshPhysicalMaterial({color:0x2a3140,metalness:.4,roughness:.06,clearcoat:1,envMapIntensity:2.2}));                                  // vitrine
+// 2 portões de enrolar largos, separados por pilastra (como na foto)
+box(379.5,605,380,681,0.1,4.0,SHUTTER); box(379.5,687,380,760,0.1,4.0,SHUTTER);
+box(379.4,600,380,605,0.1,4.1,wall); box(379.4,681,380,687,0.1,4.1,wall);
+// porta de vidro e vitrine: vidro azulado com interior iluminado e esquadria preta
+const dGlass=new THREE.MeshPhysicalMaterial({color:0x1d3550,roughness:.06,metalness:.1,clearcoat:.4,envMapIntensity:.55,emissive:0x16324d,emissiveIntensity:.5});
+const dFrame=mat(0x0b0c10,{metalness:.55,roughness:.38}), dHandle=mat(0xd5d8dc,{metalness:.9,roughness:.25});
+function glassDoor(y0,y1,h1,mullions){
+  box(379.75,y0,380,y1,0.1,h1,dGlass,false);
+  box(379.5,y0,380,y0+5,0.1,h1,dFrame,false); box(379.5,y1-5,380,y1,0.1,h1,dFrame,false);
+  box(379.5,y0,380,y1,h1-.28,h1,dFrame,false); box(379.5,y0,380,y1,0.1,0.34,dFrame,false);
+  for(const m of mullions) box(379.5,m-2,380,m+2,0.1,h1,dFrame,false);
+}
+glassDoor(500,590,4.0,[545]);
+box(379.3,541,379.5,543,1.0,1.9,dHandle,false); box(379.3,547,379.5,549,1.0,1.9,dHandle,false);   // puxadores
+glassDoor(348,420,4.0,[384]);
 const sign=label('Dolce',{size:1.0,color:'#ffffff',w:360,h:128}); sign.position.set(X(372),2.6,Z(462)); scene.add(sign);   // letreiro na parede cinza
 // forro de madeira sob o balanço dos pavimentos superiores
 box(FX,348,380,763,4.3,4.7,woodMat());
